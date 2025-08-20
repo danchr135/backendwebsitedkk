@@ -1,8 +1,12 @@
 const { MongoClient } = require("mongodb");
-const { nanoid } = require("nanoid");
 const bcrypt = require("bcrypt");
 const InvariantError = require("../../exceptions/InvariantError");
 const AuthenticationError = require("../../exceptions/AuthenticationError");
+
+async function generateId() {
+  const { nanoid } = await import("nanoid");
+  return nanoid();
+}
 
 class UsersService {
   constructor() {
@@ -13,7 +17,7 @@ class UsersService {
 
   async addUser({ name, email, password }) {
     await this.verifyNewEmail(email);
-    const id = `user-${nanoid(16)}`;
+    const id = `user-${await generateId()}`;
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = {
